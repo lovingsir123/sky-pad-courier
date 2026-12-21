@@ -21,67 +21,67 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
 
 ## Phase 0 — Plan & repo baseline
 
-- [ ] Write `AGENTS.md`.
-- [ ] Update `.gitignore`: stop ignoring `.gitignore` and `/Docs/`; add `Docs/.agent-cache/`.
-- [ ] Make baseline git commit (existing Unity scaffold + GDD + plan + ignore rules).
-- [ ] Confirm project has no active Editor lock before batchmode.
+- [x] Write `AGENTS.md`.
+- [x] Update `.gitignore`: stop ignoring `.gitignore` and `/Docs/`; add `Docs/.agent-cache/`.
+- [x] Make baseline git commit (existing Unity scaffold + GDD + plan + ignore rules).
+- [x] Confirm project has no active Editor lock before batchmode.
 
 ## Phase 1 — Scaffolding & dependency inspection
 
-- [ ] Create directory layout from GDD §2.2.
-- [ ] Add `com.unity.ml-agents` 4.x to `Packages/manifest.json` and resolve through Unity.
-- [ ] Inspect installed package headers in `Library/PackageCache/com.unity.ml-agents@*/`:
+- [x] Create directory layout from GDD §2.2.
+- [x] Add `com.unity.ml-agents` 4.x to `Packages/manifest.json` and resolve through Unity.
+- [x] Inspect installed package headers in `Library/PackageCache/com.unity.ml-agents@*/`:
   - `Runtime/Policies/BehaviorParameters.cs`
   - `ActionSpec.cs`
   - `Agent.cs`
   - `DecisionRequester.cs`
   - model/inference asset type (`ModelAsset` vs `NNModel`) and namespace.
-- [ ] Set `activeInputHandler: 2` (Both) in `ProjectSettings/ProjectSettings.asset`.
-- [ ] Commit Phase 1.
+- [x] Set `activeInputHandler: 2` (Both) in `ProjectSettings/ProjectSettings.asset`.
+- [x] Commit Phase 1.
 
 ## Phase 2 — Runtime C# (write all before debugging)
 
-- [ ] `Assets/Scripts/Core/EpisodeOutcome.cs`
-- [ ] `Assets/Scripts/Core/MoveToTargetAgent.cs`
-- [ ] `Assets/Scripts/Core/EpisodeMetricsLogger.cs` (CSV `Logs/eval_{label}_{mode}.csv`, buffered flush every 10 episodes + on destroy/quit, `-evalEpisodes N` auto-quit helper)
-- [ ] `Assets/Scripts/Visuals/SkyPadFeedbackController.cs` (MPB flash, trail clear, audio gate for `Time.timeScale > 1.5f` or `Application.isBatchMode`)
-- [ ] `Assets/Scripts/Visuals/SkyPadHudController.cs` (legacy `UnityEngine.UI.Text`, skipped in batchmode)
-- [ ] Commit Phase 2.
+- [x] `Assets/Scripts/Core/EpisodeOutcome.cs`
+- [x] `Assets/Scripts/Core/MoveToTargetAgent.cs`
+- [x] `Assets/Scripts/Core/EpisodeMetricsLogger.cs` (CSV `Logs/eval_{label}_{mode}.csv`, buffered flush every 10 episodes + on destroy/quit, `-evalEpisodes N` auto-quit helper)
+- [x] `Assets/Scripts/Visuals/SkyPadFeedbackController.cs` (MPB flash, trail clear, audio gate for `Time.timeScale > 1.5f` or `Application.isBatchMode`)
+- [x] `Assets/Scripts/Visuals/SkyPadHudController.cs` (legacy `UnityEngine.UI.Text`, skipped in batchmode)
+- [x] Commit Phase 2.
 
 ## Phase 3 — Editor automation (write all before debugging)
 
-- [ ] `Assets/Scripts/Editor/SkyPadProjectBuilder.cs`
+- [x] `Assets/Scripts/Editor/SkyPadProjectBuilder.cs`
   - `BuildBaselineScene()`: Target tag, scene hierarchy (`TrainingArea`, `Ground`, non-collider border strips, `Agent` + collider-free `Visual` + `TrailRenderer` + 2 `AudioSource`, `Target` trigger + tag + collider-free `Visual` + beam), camera/light/HUD, ML-Agents components, primitive fallback, optional ThirdParty keyword binding, save scene + build settings.
   - `ConfigureExperimentFromCli()`: parse `-runLabel`, `-stepPenalty`, `-decisionPeriod`, `-maxStep`, `-behaviorType`, `-modelPath`; apply + bind model using installed inference type; save scene.
   - `BuildTrainerExecutable()`: `Builds/SkyPadTrainer/SkyPadTrainer.exe`.
-- [ ] `Assets/Scripts/Editor/SkyPadSceneValidator.cs`: `ValidateProjectAndScene()`, print `[PASS]`/`[FAIL]`, batchmode exit `1` on failure. Checks GDD §2.4.G.
-- [ ] Commit Phase 3.
+- [x] `Assets/Scripts/Editor/SkyPadSceneValidator.cs`: `ValidateProjectAndScene()`, print `[PASS]`/`[FAIL]`, batchmode exit `1` on failure. Checks GDD §2.4.G.
+- [x] Commit Phase 3.
 
 ## Phase 4 — Configs, scripts, docs (write all before debugging)
 
-- [ ] `config/exp_a_baseline.yaml` and `config/exp_b_modified.yaml` (GDD §2.5).
-- [ ] `scripts/run_training.ps1` and `scripts/run_training.sh`.
-- [ ] `scripts/compare_results.py` (CSV + optional TensorBoard event parsing, Markdown table).
-- [ ] `CREDITS.md` and `README_RUNBOOK.md`.
-- [ ] Commit Phase 4.
+- [x] `config/exp_a_baseline.yaml` and `config/exp_b_modified.yaml` (GDD §2.5).
+- [x] `scripts/run_training.ps1` and `scripts/run_training.sh`.
+- [x] `scripts/compare_results.py` (CSV + optional TensorBoard event parsing, Markdown table).
+- [x] `CREDITS.md` and `README_RUNBOOK.md`.
+- [x] Commit Phase 4.
 
 ## Phase 5 — Headless scene assembly (Unity CLI via PowerShell)
 
-- [ ] Run `BuildBaselineScene` batchmode; log to `Logs/unity_build_scene.log`.
-- [ ] Run `ConfigureExperimentFromCli` baseline (`ExpA_Baseline`, `-0.001`, period `5`, max step `500`, `Default`); log to `Logs/unity_config_expA.log`.
-- [ ] Commit generated scene/materials/meta.
+- [x] Run `BuildBaselineScene` batchmode; log to `Logs/unity_build_scene.log`.
+- [x] Run `ConfigureExperimentFromCli` baseline (`ExpA_Baseline`, `-0.001`, period `5`, max step `500`, `Default`); log to `Logs/unity_config_expA.log`.
+- [x] Commit generated scene/materials/meta.
 
 ## Phase 6 — Final debugging, validation, training
 
 ### 6.1 Compile audit
-- [ ] Inspect logs for `error CS`, exceptions, obsolete API; use `-stackTraceLogType Full` if needed. Resolve within guard budgets.
+- [x] Inspect logs for `error CS`, exceptions, obsolete API; use `-stackTraceLogType Full` if needed. Resolve within guard budgets.
 
 ### 6.2 Scene validation
-- [ ] Run `ValidateProjectAndScene` batchmode; require all `[PASS]`, exit `0`.
+- [x] Run `ValidateProjectAndScene` batchmode; require all `[PASS]`, exit `0`.
 
 ### 6.3 WSL Python environment + smoke
 - [ ] Provision/verify WSL conda env under `Docs/.agent-cache/`: Python `3.10.12`, `mlagents==1.1.0`, `tensorboard`; verify `mlagents-learn --help`.
-- [ ] Build trainer executable via `BuildTrainerExecutable`.
+- [x] Build trainer executable via `BuildTrainerExecutable`.
 - [ ] Run 5000-step smoke test; require gRPC connect, obs size 5, no NaN, resets, generated ONNX.
 - [ ] Handle WSL↔Windows networking within `X_max=2`; otherwise guard yield.
 
