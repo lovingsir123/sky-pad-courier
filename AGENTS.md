@@ -88,14 +88,22 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
   - Attempt 2: symlink `SkyPadTrainer.x86_64 -> SkyPadTrainer.exe` (WSLInterop binfmt) connected gRPC, trained 5000 steps, exported `results/SmokeTest/MoveToTarget.onnx`; no NaN/obs errors. Also pinned `setuptools<81` for `pkg_resources`.
 
 ### 6.4 Full training A/B + evaluation
-- [ ] Train `ExpA_Baseline` 500,000 steps; copy ONNX to `Assets/Models/ExpA_Baseline.onnx`; log wall time.
-- [ ] Reconfigure + train `ExpB_Modified` 500,000 steps; copy ONNX to `Assets/Models/ExpB_Modified.onnx`; log wall time.
-- [ ] Verify TensorBoard event files in `results/`.
-- [ ] Evaluate both models in `InferenceOnly` mode >=100 episodes each (standalone headless player); require CSV logs.
-- [ ] Run `compare_results.py`; print/save comparison table.
-- [ ] Verify `HeuristicOnly` configuration + validator; document manual WASD check.
-- [ ] Restore baseline scene config, commit final models/scene/fixes.
+- [x] Train `ExpA_Baseline` 500,000 steps; copy ONNX to `Assets/Models/ExpA_Baseline.onnx`; log wall time.
+- [x] Reconfigure + train `ExpB_Modified` 500,000 steps; copy ONNX to `Assets/Models/ExpB_Modified.onnx`; log wall time.
+- [x] Verify TensorBoard event files in `results/`.
+- [x] Evaluate both models in `InferenceOnly` mode >=100 episodes each (standalone headless player); require CSV logs.
+- [x] Run `compare_results.py`; print/save comparison table.
+- [x] Verify `HeuristicOnly` configuration + validator; document manual WASD check.
+- [x] Restore baseline scene config, commit final models/scene/fixes.
 
 ## Progress Log
 
 - 2026-12-21: Plan written; execution starting.
+
+- 2026-12-21: Smoke test passed (`results/SmokeTest/MoveToTarget.onnx`, 5000 steps, 16s). WSL launch uses `SkyPadTrainer.x86_64 -> SkyPadTrainer.exe` symlink; `setuptools<81` pinned for `pkg_resources`.
+- 2026-12-21: Training A completed: 500,000 steps, 1179s; `Assets/Models/ExpA_Baseline.onnx`; train CSV 5462 episodes, 464 success, 176 fall.
+- 2026-12-21: Training B completed: 500,000 steps, 1245s; `Assets/Models/ExpB_Modified.onnx`; train CSV 21551 episodes, 10137 success, 9954 fall (reward hacking cliff dives, as expected from GDD).
+- 2026-12-21: TensorBoard events present for SmokeTest, ExpA, ExpB in `results/`.
+- 2026-12-21: InferenceOnly eval (100 episodes each, headless standalone): A success 26%, fall 5%, timeout 69%, avg success steps 143.12, avg reward -0.1818; B success 62%, fall 38%, timeout 0%, avg success steps 63.94, avg reward -0.1408. Saved `results/comparison_table.md`.
+- 2026-12-21: HeuristicOnly configured + validator PASS; manual Play-mode WASD check documented in `README_RUNBOOK.md` (requires interactive Editor).
+- 2026-12-21: Baseline scene restored (ExpA_Baseline, Default, stepPenalty -0.001, no model); validator PASS (0 failures).

@@ -1,0 +1,38 @@
+{
+    "MoveToTarget": {
+        "checkpoints": [
+            {
+                "steps": 499998,
+                "file_path": "results/ExpB_Modified/MoveToTarget/MoveToTarget-499998.onnx",
+                "reward": -0.016050404861193746,
+                "creation_time": 1797857988.858224,
+                "auxillary_file_paths": [
+                    "results/ExpB_Modified/MoveToTarget/MoveToTarget-499998.pt"
+                ]
+            },
+            {
+                "steps": 500012,
+                "file_path": "results/ExpB_Modified/MoveToTarget/MoveToTarget-500012.onnx",
+                "reward": -0.02695831855138143,
+                "creation_time": 1797857988.984527,
+                "auxillary_file_paths": [
+                    "results/ExpB_Modified/MoveToTarget/MoveToTarget-500012.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 500012,
+            "file_path": "results/ExpB_Modified/MoveToTarget.onnx",
+            "reward": -0.02695831855138143,
+            "creation_time": 1797857988.984527,
+            "auxillary_file_paths": [
+                "results/ExpB_Modified/MoveToTarget/MoveToTarget-500012.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.2+cpu"
+    }
+}

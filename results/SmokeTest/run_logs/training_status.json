@@ -1,0 +1,29 @@
+{
+    "MoveToTarget": {
+        "checkpoints": [
+            {
+                "steps": 5064,
+                "file_path": "results/SmokeTest/MoveToTarget/MoveToTarget-5064.onnx",
+                "reward": -0.5000000149011612,
+                "creation_time": 1797854033.4053905,
+                "auxillary_file_paths": [
+                    "results/SmokeTest/MoveToTarget/MoveToTarget-5064.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 5064,
+            "file_path": "results/SmokeTest/MoveToTarget.onnx",
+            "reward": -0.5000000149011612,
+            "creation_time": 1797854033.4053905,
+            "auxillary_file_paths": [
+                "results/SmokeTest/MoveToTarget/MoveToTarget-5064.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.2+cpu"
+    }
+}
