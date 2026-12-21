@@ -42,7 +42,7 @@ if (-not $SkipBuild) {
 $Start = Get-Date
 if ($UseWslTrainer) {
     $WslRoot = (& wsl.exe wslpath -a $Root).Trim()
-    $Cmd = "source '$WslRoot/Docs/.agent-cache/miniconda3/etc/profile.d/conda.sh' && conda activate mlagents && cd '$WslRoot' && mlagents-learn '$Config' --env='./Builds/SkyPadTrainer/SkyPadTrainer.exe' --run-id='$RunId' --results-dir='results' --force --no-graphics"
+    $Cmd = "source '$WslRoot/Docs/.agent-cache/miniconda3/etc/profile.d/conda.sh' && conda activate mlagents && cd '$WslRoot' && ln -sf SkyPadTrainer.exe Builds/SkyPadTrainer/SkyPadTrainer.x86_64 && mlagents-learn '$Config' --env='./Builds/SkyPadTrainer/SkyPadTrainer.x86_64' --run-id='$RunId' --results-dir='results' --force --no-graphics"
     & wsl.exe bash -lc $Cmd
 } else {
     & mlagents-learn $Config "--env=./Builds/SkyPadTrainer/SkyPadTrainer.exe" "--run-id=$RunId" "--results-dir=results" --force --no-graphics

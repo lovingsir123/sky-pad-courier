@@ -60,8 +60,10 @@ fi
 echo "[SkyPad] Starting mlagents-learn run $RUN_ID"
 START_TS="$(date +%s)"
 cd "$ROOT"
+# Linux/Python mlagents_envs expects a POSIX executable suffix; WSL interop runs the PE via this symlink.
+ln -sf SkyPadTrainer.exe Builds/SkyPadTrainer/SkyPadTrainer.x86_64
 mlagents-learn "$CONFIG" \
-  --env="./Builds/SkyPadTrainer/SkyPadTrainer.exe" \
+  --env="./Builds/SkyPadTrainer/SkyPadTrainer.x86_64" \
   --run-id="$RUN_ID" \
   --results-dir="results" \
   --force \
