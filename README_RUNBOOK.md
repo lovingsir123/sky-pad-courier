@@ -89,8 +89,9 @@ mlagents-learn --help
 ```bash
 source Docs/.agent-cache/miniconda3/etc/profile.d/conda.sh
 conda activate mlagents
+ln -sf SkyPadTrainer.exe Builds/SkyPadTrainer/SkyPadTrainer.x86_64
 mlagents-learn config/smoke_test.yaml \
-  --env="./Builds/SkyPadTrainer/SkyPadTrainer.exe" \
+  --env="./Builds/SkyPadTrainer/SkyPadTrainer.x86_64" \
   --run-id=SmokeTest --results-dir=results --force --no-graphics
 ```
 

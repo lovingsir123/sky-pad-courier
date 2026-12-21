@@ -80,10 +80,12 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
 - [x] Run `ValidateProjectAndScene` batchmode; require all `[PASS]`, exit `0`.
 
 ### 6.3 WSL Python environment + smoke
-- [ ] Provision/verify WSL conda env under `Docs/.agent-cache/`: Python `3.10.12`, `mlagents==1.1.0`, `tensorboard`; verify `mlagents-learn --help`.
+- [x] Provision/verify WSL conda env under `Docs/.agent-cache/`: Python `3.10.12`, `mlagents==1.1.0`, `tensorboard`; verify `mlagents-learn --help`.
 - [x] Build trainer executable via `BuildTrainerExecutable`.
-- [ ] Run 5000-step smoke test; require gRPC connect, obs size 5, no NaN, resets, generated ONNX.
-- [ ] Handle WSL↔Windows networking within `X_max=2`; otherwise guard yield.
+- [x] Run 5000-step smoke test; require gRPC connect, obs size 5, no NaN, resets, generated ONNX.
+- [x] Handle WSL↔Windows networking within `X_max=2`; otherwise guard yield.
+  - Attempt 1: `--env=...SkyPadTrainer.exe` failed (Linux `mlagents_envs` path validation strips `.exe` and rejects).
+  - Attempt 2: symlink `SkyPadTrainer.x86_64 -> SkyPadTrainer.exe` (WSLInterop binfmt) connected gRPC, trained 5000 steps, exported `results/SmokeTest/MoveToTarget.onnx`; no NaN/obs errors. Also pinned `setuptools<81` for `pkg_resources`.
 
 ### 6.4 Full training A/B + evaluation
 - [ ] Train `ExpA_Baseline` 500,000 steps; copy ONNX to `Assets/Models/ExpA_Baseline.onnx`; log wall time.
