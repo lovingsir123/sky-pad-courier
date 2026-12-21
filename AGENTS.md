@@ -96,6 +96,14 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
 - [x] Verify `HeuristicOnly` configuration + validator; document manual WASD check.
 - [x] Restore baseline scene config, commit final models/scene/fixes.
 
+## Phase 7 — Optional GPU Neutral Model (post-GDD)
+
+- [x] Install CUDA torch `2.1.2+cu121` in WSL env; verify RTX 4060 CUDA available.
+- [x] Add optional fall-penalty + progress-shaping CLI/config support (defaults preserve GDD A/B contract).
+- [x] Train `ExpC_Neutral` 1,000,000 steps on GPU (`config/exp_c_neutral.yaml`); keep A/B artifacts unchanged.
+- [x] Add `scripts/probe_direction_bias.py` + `scripts/symmetrize_policy_onnx.py`; symmetrize C deterministic output with D4 averaging.
+- [x] Evaluate C `InferenceOnly` 100 episodes; probe PASS; restore baseline scene + validator PASS.
+
 ## Progress Log
 
 - 2026-12-21: Plan written; execution starting.
@@ -108,3 +116,4 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
 - 2026-12-21: HeuristicOnly configured + validator PASS; manual Play-mode WASD check documented in `README_RUNBOOK.md` (requires interactive Editor).
 - 2026-12-21: Baseline scene restored (ExpA_Baseline, Default, stepPenalty -0.001, no model); validator PASS (0 failures).
 - 2026-12-21: Manual Editor Play-mode test logged 10 Default-mode episodes (9 success, 1 timeout, 0 fall); no errors in `Editor.log`. `compare_results.py` now excludes `*_Default.csv` playtest logs; comparison output unchanged.
+- 2026-12-21: Optional ExpC_Neutral added: CUDA torch `2.1.2+cu121` verified on RTX 4060 Laptop GPU; 1,000,000 PPO steps on GPU in 3879s; reward +1 target / -3 fall / -0.001 step / +0.05 symmetric distance progress shaping. Raw train CSV: 56,660 episodes, 53,835 success, 297 fall, 2528 timeout. Raw policy probe showed saturating diagonal bias; D4 rotation/reflection averaging (`scripts/symmetrize_policy_onnx.py`) makes probe PASS (`min_dot=1.000`, `mean_action_norm=0.000`). InferenceOnly eval 100 episodes: 100% success, 0% fall, 0% timeout, avg success steps 64.2, avg reward 1.0956. Saved `results/ExpC_Neutral/direction_probe.txt` and `results/eval_ExpC_Neutral_InferenceOnly.csv`. A/B comparison artifacts unchanged. Baseline scene restored (`ExpA_Baseline`, `Default`, fall -1, shaping 0, no model); validator PASS (0 failures).

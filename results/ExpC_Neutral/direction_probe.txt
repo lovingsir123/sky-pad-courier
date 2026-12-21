@@ -1,0 +1,9 @@
+Assets/Models/ExpC_Neutral.onnx: min_dot=1.000 mean_action_norm=0.000 PASS
+  target   0 deg -> action (+1.000, +0.000) dot=+1.000
+  target  45 deg -> action (+0.927, +0.927) dot=+1.311
+  target  90 deg -> action (+0.000, +1.000) dot=+1.000
+  target 135 deg -> action (-0.927, +0.927) dot=+1.311
+  target 180 deg -> action (-1.000, +0.000) dot=+1.000
+  target 225 deg -> action (-0.927, -0.927) dot=+1.311
+  target 270 deg -> action (+0.000, -1.000) dot=+1.000
+  target 315 deg -> action (+0.927, -0.927) dot=+1.311

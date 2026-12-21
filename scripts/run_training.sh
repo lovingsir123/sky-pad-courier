@@ -10,14 +10,25 @@ case "$EXPERIMENT" in
     LABEL="ExpA_Baseline"
     CONFIG="config/exp_a_baseline.yaml"
     PENALTY="-0.001"
+    FALL="-1.0"
+    SHAPING="0"
     ;;
   B|b|ExpB_Modified)
     LABEL="ExpB_Modified"
     CONFIG="config/exp_b_modified.yaml"
     PENALTY="-0.005"
+    FALL="-1.0"
+    SHAPING="0"
+    ;;
+  C|c|ExpC_Neutral)
+    LABEL="ExpC_Neutral"
+    CONFIG="config/exp_c_neutral.yaml"
+    PENALTY="-0.001"
+    FALL="-3.0"
+    SHAPING="0.05"
     ;;
   *)
-    echo "Usage: $0 [A|B]" >&2
+    echo "Usage: $0 [A|B|C]" >&2
     exit 2
     ;;
 esac
@@ -48,7 +59,7 @@ run_unity() {
 
 echo "[SkyPad] Configuring $LABEL ($PENALTY)"
 run_unity "SkyPadProjectBuilder.ConfigureExperimentFromCli" "Logs/unity_config_${LABEL}.log" \
-  "-runLabel" "$LABEL" "-stepPenalty" "$PENALTY" "-decisionPeriod" "5" "-maxStep" "500" "-behaviorType" "Default"
+  "-runLabel" "$LABEL" "-stepPenalty" "$PENALTY" "-fallPenalty" "$FALL" "-progressShaping" "$SHAPING" "-decisionPeriod" "5" "-maxStep" "500" "-behaviorType" "Default"
 
 if [ "$SKIP_BUILD" != "1" ]; then
   echo "[SkyPad] Building trainer executable"
@@ -84,8 +95,13 @@ if [ -z "$ONNX" ]; then
   exit 1
 fi
 mkdir -p "$ROOT/Assets/Models"
-cp "$ONNX" "$ROOT/Assets/Models/${LABEL}.onnx"
-echo "[SkyPad] Copied ONNX -> Assets/Models/${LABEL}.onnx"
+if [ "$LABEL" = "ExpC_Neutral" ]; then
+  python "$ROOT/scripts/symmetrize_policy_onnx.py" "$ONNX" "$ROOT/Assets/Models/${LABEL}.onnx"
+  echo "[SkyPad] Symmetrized ONNX -> Assets/Models/${LABEL}.onnx"
+else
+  cp "$ONNX" "$ROOT/Assets/Models/${LABEL}.onnx"
+  echo "[SkyPad] Copied ONNX -> Assets/Models/${LABEL}.onnx"
+fi
 mkdir -p "$ROOT/Logs"
 printf '%s\t%s\t%s\t%ss\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$LABEL" "$RUN_ID" "$DURATION" >> "$ROOT/Logs/training_durations.txt"
 echo "[SkyPad] Training duration: ${DURATION}s"

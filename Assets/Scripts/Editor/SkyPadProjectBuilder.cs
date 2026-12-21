@@ -224,6 +224,8 @@ public static class SkyPadProjectBuilder
         string[] args = Environment.GetCommandLineArgs();
         string runLabel = GetArg(args, "-runLabel");
         string penaltyArg = GetArg(args, "-stepPenalty");
+        string fallPenaltyArg = GetArg(args, "-fallPenalty");
+        string shapingArg = GetArg(args, "-progressShaping");
         string decisionArg = GetArg(args, "-decisionPeriod");
         string maxStepArg = GetArg(args, "-maxStep");
         string behaviorArg = GetArg(args, "-behaviorType");
@@ -249,6 +251,16 @@ public static class SkyPadProjectBuilder
             !float.TryParse(penaltyArg, NumberStyles.Float, CultureInfo.InvariantCulture, out stepPenalty))
             throw new ArgumentException($"Invalid -stepPenalty value: {penaltyArg}");
 
+        float fallPenalty = agent.FallPenalty;
+        if (!string.IsNullOrEmpty(fallPenaltyArg) &&
+            !float.TryParse(fallPenaltyArg, NumberStyles.Float, CultureInfo.InvariantCulture, out fallPenalty))
+            throw new ArgumentException($"Invalid -fallPenalty value: {fallPenaltyArg}");
+
+        float progressShaping = agent.ProgressShaping;
+        if (!string.IsNullOrEmpty(shapingArg) &&
+            !float.TryParse(shapingArg, NumberStyles.Float, CultureInfo.InvariantCulture, out progressShaping))
+            throw new ArgumentException($"Invalid -progressShaping value: {shapingArg}");
+
         int decisionPeriod = MoveToTargetAgent.DEFAULT_DECISION_PERIOD;
         if (!string.IsNullOrEmpty(decisionArg) &&
             (!int.TryParse(decisionArg, NumberStyles.Integer, CultureInfo.InvariantCulture, out decisionPeriod) || decisionPeriod < 1))
@@ -264,7 +276,7 @@ public static class SkyPadProjectBuilder
             !Enum.TryParse(behaviorArg, true, out behaviorType))
             throw new ArgumentException($"Invalid -behaviorType value: {behaviorArg}");
 
-        agent.ConfigureExperiment(string.IsNullOrEmpty(runLabel) ? agent.ExperimentLabel : runLabel, stepPenalty, maxStep);
+        agent.ConfigureExperiment(string.IsNullOrEmpty(runLabel) ? agent.ExperimentLabel : runLabel, stepPenalty, maxStep, fallPenalty, progressShaping);
         decisionRequester.DecisionPeriod = decisionPeriod;
         decisionRequester.DecisionStep = 0;
         decisionRequester.TakeActionsBetweenDecisions = true;
@@ -296,7 +308,7 @@ public static class SkyPadProjectBuilder
         AssetDatabase.SaveAssets();
 
         string modelInfo = behaviorParameters.Model != null ? AssetDatabase.GetAssetPath(behaviorParameters.Model) : "none";
-        Debug.Log($"[SkyPad] Configured runLabel={agent.ExperimentLabel} stepPenalty={agent.StepPenalty.ToString("F5", CultureInfo.InvariantCulture)} decisionPeriod={decisionRequester.DecisionPeriod} maxStep={agent.MaxStep} behaviorType={behaviorParameters.BehaviorType} model={modelInfo}");
+        Debug.Log($"[SkyPad] Configured runLabel={agent.ExperimentLabel} stepPenalty={agent.StepPenalty.ToString("F5", CultureInfo.InvariantCulture)} fallPenalty={agent.FallPenalty.ToString("F3", CultureInfo.InvariantCulture)} shaping={agent.ProgressShaping.ToString("F3", CultureInfo.InvariantCulture)} decisionPeriod={decisionRequester.DecisionPeriod} maxStep={agent.MaxStep} behaviorType={behaviorParameters.BehaviorType} model={modelInfo}");
     }
 
     [MenuItem("SkyPad/Build Trainer Executable")]

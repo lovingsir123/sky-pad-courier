@@ -1,7 +1,7 @@
 # Sky-Pad Courier Runbook
 
 Project: `GC14_MLAgents_MoveToTarget_PPO`  
-Unity: `6000.7.1f1` (Windows) · ML-Agents `4.2.0` · WSL Python `3.10.12`, `mlagents==1.1.0`
+Unity: `6000.7.1f1` (Windows) · ML-Agents `4.2.0` · WSL Python `3.10.12`, `mlagents==1.1.0` · optional CUDA torch `2.1.2+cu121`
 
 ## Layout
 
@@ -9,9 +9,9 @@ Unity: `6000.7.1f1` (Windows) · ML-Agents `4.2.0` · WSL Python `3.10.12`, `mla
 - `Assets/Scripts/Visuals/` — `SkyPadFeedbackController`, `SkyPadHudController`.
 - `Assets/Scripts/Editor/` — `SkyPadProjectBuilder`, `SkyPadSceneValidator`.
 - `Assets/Scenes/MLAgents_MoveToTarget.unity` — generated arena scene.
-- `Assets/Models/` — trained `ExpA_Baseline.onnx` / `ExpB_Modified.onnx`.
-- `config/` — PPO YAMLs for Training A and B.
-- `scripts/` — training wrappers and comparison script.
+- `Assets/Models/` — trained `ExpA_Baseline.onnx` / `ExpB_Modified.onnx` / optional `ExpC_Neutral.onnx`.
+- `config/` — PPO YAMLs for Training A, B and optional C.
+- `scripts/` — training wrappers, comparison, direction probe and ONNX symmetrizer.
 - `Docs/.agent-cache/` — ignored agent/tool cache and WSL Python environment.
 
 ## RL Contract
@@ -40,7 +40,7 @@ $project = (Get-Location).Path
   -behaviorType Default -logFile Logs/unity_config_expA.log
 ```
 
-Supported `ConfigureExperimentFromCli` flags: `-runLabel`, `-stepPenalty`, `-decisionPeriod`, `-maxStep`, `-behaviorType <Default|HeuristicOnly|InferenceOnly>`, `-modelPath <Assets/Models/...onnx>`.
+Supported `ConfigureExperimentFromCli` flags: `-runLabel`, `-stepPenalty`, `-fallPenalty`, `-progressShaping`, `-decisionPeriod`, `-maxStep`, `-behaviorType <Default|HeuristicOnly|InferenceOnly>`, `-modelPath <Assets/Models/...onnx>`. Defaults preserve the GDD contract.
 
 Validate:
 
@@ -72,6 +72,14 @@ conda activate mlagents
 mlagents-learn --help
 ```
 
+Optional NVIDIA CUDA (RTX 4060 verified in this workspace):
+
+```bash
+pip install --force-reinstall torch==2.1.2+cu121 --index-url https://download.pytorch.org/whl/cu121
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+# Expected: 2.1.2+cu121 True NVIDIA GeForce RTX 4060 Laptop GPU
+```
+
 `run_training.sh` configures the scene, builds the trainer executable, runs `mlagents-learn`, copies the ONNX model to `Assets/Models/`, and logs wall-clock time to `Logs/training_durations.txt`.
 
 ```bash
@@ -80,6 +88,9 @@ mlagents-learn --help
 
 # Training B (modified, step penalty -0.005)
 ./scripts/run_training.sh B
+
+# Optional neutral gameplay model (GPU, fall penalty -3, symmetric progress shaping 0.05)
+./scripts/run_training.sh C
 ```
 
 `scripts/run_training.ps1` is the PowerShell equivalent (`-UseWslTrainer` invokes the WSL conda env).
@@ -129,6 +140,19 @@ tensorboard --logdir results --port 6006
 ```
 
 `compare_results.py` reads `Logs/eval_ExpA_Baseline_*.csv` and `Logs/eval_ExpB_Modified_*.csv`, prints the Markdown table, and adds latest TensorBoard scalars when event files are available.
+
+## Optional Neutral Gameplay Model (ExpC)
+
+`ExpC_Neutral` is outside the required A/B reward contract. It keeps the same 5 observations, 2 continuous actions, `MaxStep=500`, `DecisionPeriod=5`, `TakeActionsBetweenDecisions=true`, parent reward `+1.0` target and `-0.001` step penalty, with `-3.0` fall penalty and symmetric distance-progress shaping `+0.05`. `config/exp_c_neutral.yaml` sets `torch_settings.device: cuda` and 1,000,000 steps.
+
+`run_training.sh C` copies results to `Assets/Models/ExpC_Neutral.onnx` after applying `scripts/symmetrize_policy_onnx.py`, which averages the deterministic policy over the 8 D4 rotations/reflections to remove directional bias. Verify symmetry and directional alignment:
+
+```bash
+python scripts/probe_direction_bias.py Assets/Models/ExpC_Neutral.onnx
+# Requires min_dot > 0.3 and mean_action_norm < 0.05 (PASS).
+```
+
+Raw trained ONNX remains in `results/ExpC_Neutral/MoveToTarget.onnx`; the symmetrized asset is in `Assets/Models/ExpC_Neutral.onnx`.
 
 ## Heuristic Mode (WASD)
 

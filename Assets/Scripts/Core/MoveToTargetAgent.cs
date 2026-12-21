@@ -24,6 +24,7 @@ public class MoveToTargetAgent : Agent
     [SerializeField] private float targetReward = 1.0f;
     [SerializeField] private float fallPenalty = -1.0f;
     [SerializeField] private float stepPenalty = -0.001f;
+    [SerializeField] private float progressShaping = 0f;
     [SerializeField] private string experimentLabel = "ExpA_Baseline";
     [SerializeField] private Transform visualTransform;
     [SerializeField] private float turnSpeed = 720f;
@@ -40,6 +41,7 @@ public class MoveToTargetAgent : Agent
     private int currentEpisodeSteps;
     private float currentEpisodePenalty;
     private float episodeStartTime;
+    private float previousTargetDistance;
     private float initialAgentLocalY = 0.8f;
     private float initialTargetLocalY = 0.55f;
     private bool initialized;
@@ -56,6 +58,8 @@ public class MoveToTargetAgent : Agent
 
     public string ExperimentLabel => experimentLabel;
     public float StepPenalty => stepPenalty;
+    public float FallPenalty => fallPenalty;
+    public float ProgressShaping => progressShaping;
     public Transform TargetTransform => targetTransform;
 
     public float HorizontalSpeed
@@ -75,12 +79,14 @@ public class MoveToTargetAgent : Agent
         targetTransform = target;
     }
 
-    public void ConfigureExperiment(string label, float penalty, int maxStep)
+    public void ConfigureExperiment(string label, float penalty, int maxStep, float newFallPenalty = -1.0f, float shaping = 0f)
     {
         if (!string.IsNullOrEmpty(label))
             experimentLabel = label;
         stepPenalty = penalty;
         MaxStep = maxStep;
+        fallPenalty = newFallPenalty;
+        progressShaping = shaping;
     }
 
     public override void Initialize()
@@ -145,6 +151,7 @@ public class MoveToTargetAgent : Agent
 
         transform.localPosition = new Vector3(agentPoint.x, initialAgentLocalY, agentPoint.y);
         targetTransform.localPosition = new Vector3(targetPoint.x, initialTargetLocalY, targetPoint.y);
+        previousTargetDistance = HorizontalDistanceToTarget();
 
         if (agentRigidbody == null)
             agentRigidbody = GetComponent<Rigidbody>();
@@ -161,6 +168,15 @@ public class MoveToTargetAgent : Agent
     {
         float range = Mathf.Max(0f, spawnRange);
         return new Vector2(UnityEngine.Random.Range(-range, range), UnityEngine.Random.Range(-range, range));
+    }
+
+    private float HorizontalDistanceToTarget()
+    {
+        if (targetTransform == null)
+            return 0f;
+        Vector3 delta = targetTransform.localPosition - transform.localPosition;
+        delta.y = 0f;
+        return delta.magnitude;
     }
 
     public override void CollectObservations(VectorSensor sensor)
@@ -203,6 +219,13 @@ public class MoveToTargetAgent : Agent
         float moveZ = continuous.Length > 1 ? Mathf.Clamp(continuous[1], -1f, 1f) : 0f;
 
         agentRigidbody.AddForce(new Vector3(moveX, 0f, moveZ) * moveForce, ForceMode.Force);
+
+        if (progressShaping != 0f)
+        {
+            float distance = HorizontalDistanceToTarget();
+            AddReward(progressShaping * (previousTargetDistance - distance));
+            previousTargetDistance = distance;
+        }
 
         currentEpisodeSteps++;
         AddReward(stepPenalty);

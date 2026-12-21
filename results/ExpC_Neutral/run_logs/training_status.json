@@ -1,0 +1,47 @@
+{
+    "MoveToTarget": {
+        "checkpoints": [
+            {
+                "steps": 499985,
+                "file_path": "results/ExpC_Neutral/MoveToTarget/MoveToTarget-499985.onnx",
+                "reward": 1.1126663900083966,
+                "creation_time": 1797868833.8044324,
+                "auxillary_file_paths": [
+                    "results/ExpC_Neutral/MoveToTarget/MoveToTarget-499985.pt"
+                ]
+            },
+            {
+                "steps": 999983,
+                "file_path": "results/ExpC_Neutral/MoveToTarget/MoveToTarget-999983.onnx",
+                "reward": 1.0957266204377525,
+                "creation_time": 1797870711.3335614,
+                "auxillary_file_paths": [
+                    "results/ExpC_Neutral/MoveToTarget/MoveToTarget-999983.pt"
+                ]
+            },
+            {
+                "steps": 1000004,
+                "file_path": "results/ExpC_Neutral/MoveToTarget/MoveToTarget-1000004.onnx",
+                "reward": 1.097667401119814,
+                "creation_time": 1797870711.418131,
+                "auxillary_file_paths": [
+                    "results/ExpC_Neutral/MoveToTarget/MoveToTarget-1000004.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1000004,
+            "file_path": "results/ExpC_Neutral/MoveToTarget.onnx",
+            "reward": 1.097667401119814,
+            "creation_time": 1797870711.418131,
+            "auxillary_file_paths": [
+                "results/ExpC_Neutral/MoveToTarget/MoveToTarget-1000004.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.2+cu121"
+    }
+}

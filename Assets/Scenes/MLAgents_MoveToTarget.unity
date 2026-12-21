@@ -1658,9 +1658,10 @@ MonoBehaviour:
   targetReward: 1
   fallPenalty: -1
   stepPenalty: -0.001
+  progressShaping: 0
   experimentLabel: ExpA_Baseline
-  visualTransform: {fileID: 0}
-  turnSpeed: 720
+  visualTransform: {fileID: 1823493418}
+  turnSpeed: 360
 --- !u!4 &1823493418
 Transform:
   m_ObjectHideFlags: 0
@@ -2029,15 +2030,15 @@ MonoBehaviour:
     - MoveZ
     VectorActionSpaceType: 1
     hasUpgradedBrainParametersWithActionSpec: 1
-  m_Model: {fileID: 5022602860645237092, guid: 2ceee48a0b3981142b1cc40199392b2e, type: 3}
+  m_Model: {fileID: 0}
   m_InferenceDevice: 0
-  m_BehaviorType: 2
+  m_BehaviorType: 0
   m_BehaviorName: MoveToTarget
   TeamId: 0
   m_UseChildSensors: 1
   m_UseChildActuators: 1
   m_DeterministicInference: 1
-  m_ObservableAttributeHandling: 0
+  m_ObservableAttributeHandling: 2
 --- !u!65 &1823493424
 BoxCollider:
   m_ObjectHideFlags: 0
