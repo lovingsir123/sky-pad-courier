@@ -39,7 +39,11 @@ run_unity() {
     extra+="'$escaped',"
   done
   extra="${extra%,}"
-  powershell.exe -NoProfile -Command "\$ErrorActionPreference='Stop'; Set-Location -LiteralPath '$PROJECT_WIN'; \$unity='$UNITY_EXE_WIN'; \$unityArgs=@('-batchmode','-quit','-projectPath','$PROJECT_WIN','-executeMethod','$method','-logFile','$log_file',$extra); & \$unity @unityArgs; exit \$LASTEXITCODE"
+  local args="'-batchmode','-quit','-projectPath','$PROJECT_WIN','-executeMethod','$method','-logFile','$log_file'"
+  if [ -n "$extra" ]; then
+    args="$args,$extra"
+  fi
+  powershell.exe -NoProfile -Command "\$ErrorActionPreference='Stop'; Set-Location -LiteralPath '$PROJECT_WIN'; \$unity='$UNITY_EXE_WIN'; \$unityArgs=@($args); & \$unity @unityArgs; exit \$LASTEXITCODE"
 }
 
 echo "[SkyPad] Configuring $LABEL ($PENALTY)"
