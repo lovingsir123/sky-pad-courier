@@ -82,7 +82,9 @@ public static class SkyPadProjectBuilder
         agentCollider.center = Vector3.zero;
 
         MoveToTargetAgent agent = agentGo.AddComponent<MoveToTargetAgent>();
-        BehaviorParameters behaviorParameters = agentGo.AddComponent<BehaviorParameters>();
+        BehaviorParameters behaviorParameters = agentGo.GetComponent<BehaviorParameters>();
+        if (behaviorParameters == null)
+            behaviorParameters = agentGo.AddComponent<BehaviorParameters>();
         ConfigureBehavior(behaviorParameters, MoveToTargetAgent.BEHAVIOR_NAME, MoveToTargetAgent.OBSERVATION_SIZE,
             MoveToTargetAgent.CONTINUOUS_ACTION_COUNT, BehaviorType.Default);
         DecisionRequester decisionRequester = agentGo.AddComponent<DecisionRequester>();
@@ -231,7 +233,7 @@ public static class SkyPadProjectBuilder
             throw new FileNotFoundException($"Scene not found: {ScenePath}. Run BuildBaselineScene first.");
 
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-        MoveToTargetAgent agent = Object.FindFirstObjectByType<MoveToTargetAgent>();
+        MoveToTargetAgent agent = Object.FindAnyObjectByType<MoveToTargetAgent>();
         if (agent == null)
             throw new Exception("MoveToTargetAgent not found in scene.");
 
@@ -405,7 +407,7 @@ public static class SkyPadProjectBuilder
             if (material.HasProperty("_EmissionColor"))
                 material.SetColor("_EmissionColor", emission * 1.5f);
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
         }
 
         if (transparent)

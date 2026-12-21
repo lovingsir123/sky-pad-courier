@@ -30,9 +30,9 @@ public class SkyPadHudController : MonoBehaviour
         if (Application.isBatchMode)
             return;
         if (metricsLogger == null)
-            metricsLogger = FindFirstObjectByType<EpisodeMetricsLogger>();
+            metricsLogger = FindAnyObjectByType<EpisodeMetricsLogger>();
         if (agent == null)
-            agent = FindFirstObjectByType<MoveToTargetAgent>();
+            agent = FindAnyObjectByType<MoveToTargetAgent>();
     }
 
     private void Update()

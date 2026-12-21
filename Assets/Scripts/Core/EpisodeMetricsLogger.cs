@@ -56,7 +56,7 @@ public class EpisodeMetricsLogger : MonoBehaviour
     private void OnEnable()
     {
         if (agent == null)
-            agent = FindFirstObjectByType<MoveToTargetAgent>();
+            agent = FindAnyObjectByType<MoveToTargetAgent>();
         if (agent != null)
             agent.OnEpisodeCompleted += HandleEpisodeCompleted;
     }

@@ -62,7 +62,7 @@ public class SkyPadFeedbackController : MonoBehaviour
     private void OnEnable()
     {
         if (agent == null)
-            agent = FindFirstObjectByType<MoveToTargetAgent>();
+            agent = FindAnyObjectByType<MoveToTargetAgent>();
         if (agent != null)
         {
             agent.OnEpisodeReset += HandleEpisodeReset;

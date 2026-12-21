@@ -87,8 +87,9 @@ public class MoveToTargetAgent : Agent
         CacheComponents();
     }
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         CacheComponents();
     }
 

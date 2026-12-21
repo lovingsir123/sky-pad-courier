@@ -10,12 +10,17 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-public static class SkyPadSceneValidator
+public class SkyPadSceneValidator
 {
-    private static int failureCount;
+    private int failureCount;
 
     [MenuItem("SkyPad/Validate Project And Scene")]
     public static void ValidateProjectAndScene()
+    {
+        new SkyPadSceneValidator().Run();
+    }
+
+    private void Run()
     {
         failureCount = 0;
         if (!File.Exists(SkyPadProjectBuilder.ScenePath))
@@ -37,7 +42,7 @@ public static class SkyPadSceneValidator
         Finish();
     }
 
-    private static void CheckTargetTag()
+    private void CheckTargetTag()
     {
         bool tagExists = false;
         Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset");
@@ -65,7 +70,7 @@ public static class SkyPadSceneValidator
             Check("Target tag assigned", target.CompareTag("Target"), $"Target tag is '{target.tag}'");
     }
 
-    private static void CheckTarget()
+    private void CheckTarget()
     {
         GameObject target = GameObject.Find("Target");
         if (target == null)
@@ -77,7 +82,7 @@ public static class SkyPadSceneValidator
         Check("Target Visual exists", visual != null, "Target/Visual missing");
     }
 
-    private static void CheckAgent()
+    private void CheckAgent()
     {
         GameObject agentGo = GameObject.Find("Agent");
         Check("Agent object exists", agentGo != null, "No GameObject named Agent");
@@ -96,6 +101,8 @@ public static class SkyPadSceneValidator
         Check("Agent has MoveToTargetAgent", agent != null, "MoveToTargetAgent missing");
         BehaviorParameters behavior = agentGo.GetComponent<BehaviorParameters>();
         Check("Agent has BehaviorParameters", behavior != null, "BehaviorParameters missing");
+        Check("Agent has single BehaviorParameters", agentGo.GetComponents<BehaviorParameters>().Length == 1,
+            $"{agentGo.GetComponents<BehaviorParameters>().Length} BehaviorParameters components found");
         DecisionRequester requester = agentGo.GetComponent<DecisionRequester>();
         Check("Agent has DecisionRequester", requester != null, "DecisionRequester missing");
 
@@ -130,7 +137,7 @@ public static class SkyPadSceneValidator
         Check("Agent Visual exists", visual != null, "Agent/Visual missing");
     }
 
-    private static void CheckVisualColliders()
+    private void CheckVisualColliders()
     {
         GameObject agentGo = GameObject.Find("Agent");
         GameObject targetGo = GameObject.Find("Target");
@@ -154,23 +161,23 @@ public static class SkyPadSceneValidator
         }
     }
 
-    private static void CheckReferences()
+    private void CheckReferences()
     {
-        MoveToTargetAgent agent = Object.FindFirstObjectByType<MoveToTargetAgent>();
+        MoveToTargetAgent agent = Object.FindAnyObjectByType<MoveToTargetAgent>();
         Check("Agent targetTransform assigned", agent != null && agent.TargetTransform != null, "targetTransform is null");
-        Check("Agent TrailRenderer assigned", Object.FindFirstObjectByType<TrailRenderer>() != null, "TrailRenderer missing");
-        AudioSource[] sources = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        Check("Agent TrailRenderer assigned", Object.FindAnyObjectByType<TrailRenderer>() != null, "TrailRenderer missing");
+        AudioSource[] sources = Object.FindObjectsByType<AudioSource>();
         Check("Agent has two AudioSources", sources != null && sources.Length >= 2, $"{sources?.Length ?? 0} AudioSource(s) found");
 
-        EpisodeMetricsLogger logger = Object.FindFirstObjectByType<EpisodeMetricsLogger>();
+        EpisodeMetricsLogger logger = Object.FindAnyObjectByType<EpisodeMetricsLogger>();
         Check("EpisodeMetricsLogger assigned", logger != null && logger.HasRequiredReferences, "Logger missing or agent reference null");
-        SkyPadFeedbackController feedback = Object.FindFirstObjectByType<SkyPadFeedbackController>();
+        SkyPadFeedbackController feedback = Object.FindAnyObjectByType<SkyPadFeedbackController>();
         Check("Feedback controller assigned", feedback != null && feedback.HasRequiredReferences, "Feedback missing agent/trail/indicators/audio references");
-        SkyPadHudController hud = Object.FindFirstObjectByType<SkyPadHudController>();
+        SkyPadHudController hud = Object.FindAnyObjectByType<SkyPadHudController>();
         Check("HUD controller assigned", hud != null && hud.HasRequiredReferences, "HUD missing logger/agent/Text references");
     }
 
-    private static void CheckInputHandling()
+    private void CheckInputHandling()
     {
         string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ProjectSettings", "ProjectSettings.asset"));
         bool compatible = false;
@@ -184,7 +191,7 @@ public static class SkyPadSceneValidator
         Check("Active Input Handling Both (2)", compatible, $"Expected activeInputHandler: 2 in {path}");
     }
 
-    private static void Check(string name, bool condition, string detail)
+    private void Check(string name, bool condition, string detail)
     {
         if (condition)
         {
@@ -197,7 +204,7 @@ public static class SkyPadSceneValidator
         }
     }
 
-    private static void Finish()
+    private void Finish()
     {
         if (failureCount == 0)
         {
