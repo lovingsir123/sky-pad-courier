@@ -107,3 +107,4 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
 - 2026-12-21: InferenceOnly eval (100 episodes each, headless standalone): A success 26%, fall 5%, timeout 69%, avg success steps 143.12, avg reward -0.1818; B success 62%, fall 38%, timeout 0%, avg success steps 63.94, avg reward -0.1408. Saved `results/comparison_table.md`.
 - 2026-12-21: HeuristicOnly configured + validator PASS; manual Play-mode WASD check documented in `README_RUNBOOK.md` (requires interactive Editor).
 - 2026-12-21: Baseline scene restored (ExpA_Baseline, Default, stepPenalty -0.001, no model); validator PASS (0 failures).
+- 2026-12-21: Manual Editor Play-mode test logged 10 Default-mode episodes (9 success, 1 timeout, 0 fall); no errors in `Editor.log`. `compare_results.py` now excludes `*_Default.csv` playtest logs; comparison output unchanged.

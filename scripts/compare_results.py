@@ -12,16 +12,15 @@ from collections import defaultdict
 
 def find_csv_files(root: str, label: str, mode: str) -> list[str]:
     logs = os.path.join(root, "Logs")
-    patterns = [
-        os.path.join(logs, f"eval_{label}_{mode}.csv"),
-        os.path.join(logs, f"eval_{label}_*.csv"),
-    ]
-    files: list[str] = []
-    for pattern in patterns:
-        for path in glob.glob(pattern):
-            if path not in files:
-                files.append(path)
-    return sorted(files)
+    exact = os.path.join(logs, f"eval_{label}_{mode}.csv")
+    if os.path.exists(exact):
+        return [exact]
+    # Ignore playtest/smoke CSV written in Default mode; final comparison uses InferenceOnly logs.
+    return sorted(
+        path
+        for path in glob.glob(os.path.join(logs, f"eval_{label}_*.csv"))
+        if not path.endswith("_Default.csv")
+    )
 
 
 def read_rows(files: list[str]) -> list[dict[str, str]]:
