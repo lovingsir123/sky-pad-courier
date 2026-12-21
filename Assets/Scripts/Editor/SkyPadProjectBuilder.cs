@@ -68,7 +68,7 @@ public static class SkyPadProjectBuilder
 
         GameObject agentGo = new GameObject("Agent");
         agentGo.transform.SetParent(trainingArea.transform, false);
-        agentGo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+        agentGo.transform.localPosition = new Vector3(0f, 0.42f, 0f);
 
         Rigidbody agentRigidbody = agentGo.AddComponent<Rigidbody>();
         agentRigidbody.mass = 1f;
@@ -283,6 +283,7 @@ public static class SkyPadProjectBuilder
         }
 
         behaviorParameters.BehaviorType = behaviorType;
+        behaviorParameters.DeterministicInference = true;
         if (behaviorType == BehaviorType.InferenceOnly && behaviorParameters.Model == null)
             throw new Exception("InferenceOnly requires -modelPath or an existing assigned model.");
 
@@ -334,6 +335,7 @@ public static class SkyPadProjectBuilder
         behaviorParameters.BrainParameters.ActionSpec = ActionSpec.MakeContinuous(continuousActions);
         behaviorParameters.BrainParameters.VectorActionDescriptions = new[] { "MoveX", "MoveZ" };
         behaviorParameters.BehaviorType = behaviorType;
+        behaviorParameters.DeterministicInference = true;
         EditorUtility.SetDirty(behaviorParameters);
     }
 

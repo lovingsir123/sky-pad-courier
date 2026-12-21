@@ -25,6 +25,8 @@ public class MoveToTargetAgent : Agent
     [SerializeField] private float fallPenalty = -1.0f;
     [SerializeField] private float stepPenalty = -0.001f;
     [SerializeField] private string experimentLabel = "ExpA_Baseline";
+    [SerializeField] private Transform visualTransform;
+    [SerializeField] private float turnSpeed = 720f;
 
     public event Action OnEpisodeReset;
     public event Action<EpisodeStats> OnEpisodeCompleted;
@@ -102,7 +104,11 @@ public class MoveToTargetAgent : Agent
         behaviorParameters = GetComponent<BehaviorParameters>();
         if (behaviorParameters == null)
             behaviorParameters = gameObject.AddComponent<BehaviorParameters>();
-        initialAgentLocalY = transform.localPosition.y;
+        if (visualTransform == null)
+            visualTransform = transform.Find("Visual");
+        // Spawn at the collider's resting height so the agent does not visibly drop on reset.
+        BoxCollider box = GetComponent<BoxCollider>();
+        initialAgentLocalY = box != null ? box.size.y * 0.5f - box.center.y + 0.02f : 0.42f;
         if (targetTransform != null)
             initialTargetLocalY = targetTransform.localPosition.y;
     }
@@ -218,6 +224,33 @@ public class MoveToTargetAgent : Agent
             return;
         if (transform.localPosition.y < fallThresholdY)
             HandleFall();
+    }
+
+    private void LateUpdate()
+    {
+        if (visualTransform == null || episodeEndedExplicitly)
+            return;
+
+        Vector3 direction = Vector3.zero;
+        if (agentRigidbody != null)
+        {
+            Vector3 velocity = agentRigidbody.linearVelocity;
+            velocity.y = 0f;
+            if (velocity.sqrMagnitude > 0.04f)
+                direction = velocity;
+        }
+        if (direction.sqrMagnitude < 0.0001f && targetTransform != null)
+        {
+            direction = targetTransform.localPosition - transform.localPosition;
+            direction.y = 0f;
+        }
+        if (direction.sqrMagnitude < 0.0001f)
+            return;
+
+        // Visor is on local -Z, so point visual -Z toward movement/target.
+        Quaternion targetRotation = Quaternion.LookRotation(-direction.normalized, Vector3.up);
+        visualTransform.localRotation = Quaternion.RotateTowards(
+            visualTransform.localRotation, targetRotation, turnSpeed * Time.deltaTime);
     }
 
     private void OnTriggerEnter(Collider other)
