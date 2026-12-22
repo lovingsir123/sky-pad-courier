@@ -365,6 +365,18 @@ public static class SkyPadObstacleBuilder
         if (!File.Exists(ScenePath))
             throw new FileNotFoundException($"Scene not found: {ScenePath}. Run BuildObstaclesScene first.");
 
+        bool singleArea = ParseBoolArg(args, "-singleArea", false);
+        if (!singleArea)
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            int existingArenas = Object.FindObjectsByType<ObstacleArenaSpawner>(FindObjectsInactive.Include).Length;
+            if (existingArenas < 9)
+            {
+                BuildObstaclesScene();
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            }
+        }
+
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         MoveToTargetObstacleAgent[] agents = Object.FindObjectsByType<MoveToTargetObstacleAgent>(
                 FindObjectsInactive.Include)
@@ -412,7 +424,6 @@ public static class SkyPadObstacleBuilder
         bool proximityPenalty = ParseBoolArg(args, "-proximityPenalty", firstAgent.ProximityEnabled);
         bool staticObstacles = ParseBoolArg(args, "-staticObstacles",
             firstSpawner != null && firstSpawner.UseStaticObstacles);
-        bool singleArea = ParseBoolArg(args, "-singleArea", false);
 
         BehaviorType behaviorType = BehaviorType.Default;
         if (!string.IsNullOrEmpty(behaviorArg) &&
@@ -467,7 +478,12 @@ public static class SkyPadObstacleBuilder
             bool active = !singleArea || agent.AreaId == centerAreaId;
             if (spawner != null)
             {
-                spawner.gameObject.SetActive(active);
+                if (!active)
+                {
+                    Object.DestroyImmediate(spawner.gameObject);
+                    continue;
+                }
+                spawner.gameObject.SetActive(true);
                 EditorUtility.SetDirty(spawner);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(spawner);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(spawner.gameObject);

@@ -125,7 +125,16 @@ public class SkyPadObstacleValidator
                 FindObjectsInactive.Include)
             .OrderBy(a => GetArenaId(a))
             .ToArray();
-        Check("Nine obstacle arenas exist", arenas.Length == 9, $"{arenas.Length} arena(s) found");
+        if (arenas.Length == 1)
+        {
+            Check("Single center obstacle arena exists",
+                GetArenaId(arenas[0]) == 4 && arenas[0].gameObject.activeInHierarchy,
+                $"area={GetArenaId(arenas[0])} active={arenas[0].gameObject.activeInHierarchy}");
+        }
+        else
+        {
+            Check("Nine obstacle arenas exist", arenas.Length == 9, $"{arenas.Length} arena(s) found");
+        }
         if (arenas.Length == 0)
             return;
 
@@ -299,6 +308,14 @@ public class SkyPadObstacleValidator
     {
         ObstacleArenaSpawner[] arenas = Object.FindObjectsByType<ObstacleArenaSpawner>(
             FindObjectsInactive.Include);
+        if (arenas.Length == 1)
+        {
+            Vector3 position = arenas[0].transform.position;
+            Check("Single arena centered at origin",
+                Mathf.Abs(position.x) < 0.01f && Mathf.Abs(position.z) < 0.01f,
+                $"position={position}");
+            return;
+        }
         if (arenas.Length < 2)
         {
             Check("Grid spacing >= 18.0", false, "Not enough arenas");
