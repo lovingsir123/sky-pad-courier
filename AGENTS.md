@@ -113,14 +113,14 @@ Isolation: do not modify `Assets/Scenes/MLAgents_MoveToTarget.unity` or `MoveToT
 - [x] Phase 2: write obstacle runtime scripts in `Assets/Scripts/Obstacles/` (`ObstacleEpisodeOutcome`, `ObstacleArenaSpawner`, `MoveToTargetObstacleAgent`, `ObstacleMetricsLogger`, `ObstacleFeedbackController`, `ObstacleHudController`).
 - [x] Phase 3: write `SkyPadObstacleBuilder` and `SkyPadObstacleValidator` in `Assets/Scripts/Editor/`.
 - [x] Phase 4: write `config/obstacles_exp_a.yaml`, `config/obstacles_exp_b.yaml`, `scripts/run_obstacles_training.{sh,ps1}`, `scripts/compare_obstacles.py`, docs.
-- [ ] Phase 5: headless `BuildObstaclesScene`, configure `ObsA_Sparse` (9 arenas, `Default`), build `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.exe`.
-- [ ] Phase 6.1: audit build logs for compile errors/exceptions/obsolete APIs.
-- [ ] Phase 6.2: `SkyPadObstacleValidator.ValidateObstaclesScene` all `[PASS]`, exit `0`; baseline validator still `[PASS]`.
-- [ ] Phase 6.3: 10,000-step `ObsSmoke` PPO test; obs `7 + 52`, no NaN, no CSV lock, `results/ObsSmoke/MoveToTargetObstacles.onnx`.
-- [ ] Phase 6.4: train `ObsA_Sparse` 1,000,000 steps; copy `Assets/Models/ObsA_Sparse.onnx`; TensorBoard events present.
-- [ ] Phase 6.5: optional train `ObsB_Shaped` 1,000,000 steps; copy `Assets/Models/ObsB_Shaped.onnx`.
-- [ ] Phase 6.6: evaluate models `InferenceOnly`, `-singleArea true`, 100 episodes each; `compare_obstacles.py` comparison table.
-- [ ] Phase 6.7: verify `HeuristicOnly` config/validator; restore obstacle scene defaults; baseline scene untouched; commit.
+- [x] Phase 5: headless `BuildObstaclesScene`, configure `ObsA_Sparse` (9 arenas, `Default`), build `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.exe`.
+- [x] Phase 6.1: audit build logs for compile errors/exceptions/obsolete APIs.
+- [x] Phase 6.2: `SkyPadObstacleValidator.ValidateObstaclesScene` all `[PASS]`, exit `0`; baseline validator still `[PASS]`.
+- [x] Phase 6.3: 10,000-step `ObsSmoke` PPO test; obs `7 + 52`, no NaN, no CSV lock, `results/ObsSmoke/MoveToTargetObstacles.onnx`.
+- [x] Phase 6.4: train `ObsA_Sparse` 1,000,000 steps; copy `Assets/Models/ObsA_Sparse.onnx`; TensorBoard events present.
+- [x] Phase 6.5: optional train `ObsB_Shaped` 1,000,000 steps; copy `Assets/Models/ObsB_Shaped.onnx`.
+- [x] Phase 6.6: evaluate models `InferenceOnly`, `-singleArea true`, 100 episodes each; `compare_obstacles.py` comparison table.
+- [x] Phase 6.7: verify `HeuristicOnly` config/validator; restore obstacle scene defaults; baseline scene untouched; commit.
 
 ## Progress Log
 
@@ -135,3 +135,5 @@ Isolation: do not modify `Assets/Scenes/MLAgents_MoveToTarget.unity` or `MoveToT
 - 2026-12-21: Baseline scene restored (ExpA_Baseline, Default, stepPenalty -0.001, no model); validator PASS (0 failures).
 - 2026-12-21: Manual Editor Play-mode test logged 10 Default-mode episodes (9 success, 1 timeout, 0 fall); no errors in `Editor.log`. `compare_results.py` now excludes `*_Default.csv` playtest logs; comparison output unchanged.
 - 2026-12-21: Optional ExpC_Neutral added: CUDA torch `2.1.2+cu121` verified on RTX 4060 Laptop GPU; 1,000,000 PPO steps on GPU in 3879s; reward +1 target / -3 fall / -0.001 step / +0.05 symmetric distance progress shaping. Raw train CSV: 56,660 episodes, 53,835 success, 297 fall, 2528 timeout. Raw policy probe showed saturating diagonal bias; D4 rotation/reflection averaging (`scripts/symmetrize_policy_onnx.py`) makes probe PASS (`min_dot=1.000`, `mean_action_norm=0.000`). InferenceOnly eval 100 episodes: 100% success, 0% fall, 0% timeout, avg success steps 64.2, avg reward 1.0956. Saved `results/ExpC_Neutral/direction_probe.txt` and `results/eval_ExpC_Neutral_InferenceOnly.csv`. A/B comparison artifacts unchanged. Baseline scene restored (`ExpA_Baseline`, `Default`, fall -1, shaping 0, no model); validator PASS (0 failures).
+
+- 2026-12-22: v2 obstacle expansion complete. Fixed first ObsA run (constant -0.6, all timeout): agent box collider stuck on high-friction ground. Added `Assets/Materials/SkyPadAgentFrictionless.physicMaterial` (friction 0, combine Minimum) assigned by `SkyPadObstacleBuilder`. Retrained ObsA_Sparse 1,000,000 steps (1245s, reward 0.826; train CSV 36,653 episodes: 32,195 success, 2,753 obstacle hit, 997 timeout, 708 fall). Trained ObsB_Shaped 1,000,000 steps (1069s, reward 0.811; train CSV 37,327 episodes: 33,310 success, 2,337 obstacle hit, 938 timeout, 742 fall). InferenceOnly 100 episodes each: A 91% success / 3% obstacle hit / 0% fall / 6% timeout, avg success steps 96.25, avg min clearance 0.835, avg reward 0.7466; B 94% success / 2% obstacle hit / 0% fall / 4% timeout, avg success steps 102.76, avg min clearance 0.836, avg reward 0.7879. Saved `results/obstacles_comparison_table.md`; TensorBoard events under `results/ObsA_Sparse/` and `results/ObsB_Shaped/`. HeuristicOnly config + obstacle validator PASS; restored v2 defaults (9 arenas, ObsA_Sparse, Default, no model) and baseline validator PASS; baseline scene untouched.

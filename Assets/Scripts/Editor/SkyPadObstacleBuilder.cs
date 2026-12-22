@@ -24,6 +24,7 @@ public static class SkyPadObstacleBuilder
     public const string PrefabPath = "Assets/Prefabs/SkyPadObstacleArea.prefab";
     public const string TrainerOutputDir = "Builds/SkyPadObstaclesTrainer";
     public const string TrainerExeName = "SkyPadObstaclesTrainer.exe";
+    public const string AgentPhysicsMaterialPath = "Assets/Materials/SkyPadAgentFrictionless.physicMaterial";
     public const float GridSpacing = 18.0f;
 
     [MenuItem("SkyPad/Build Obstacles Scene")]
@@ -107,6 +108,7 @@ public static class SkyPadObstacleBuilder
         BoxCollider agentCollider = agentGo.AddComponent<BoxCollider>();
         agentCollider.size = new Vector3(0.8f, 0.8f, 0.8f);
         agentCollider.center = Vector3.zero;
+        agentCollider.sharedMaterial = CreateOrUpdateFrictionlessMaterial();
 
         MoveToTargetObstacleAgent agent = agentGo.AddComponent<MoveToTargetObstacleAgent>();
         BehaviorParameters behaviorParameters = agentGo.GetComponent<BehaviorParameters>();
@@ -699,6 +701,24 @@ public static class SkyPadObstacleBuilder
         }
 
         EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static PhysicsMaterial CreateOrUpdateFrictionlessMaterial()
+    {
+        PhysicsMaterial material = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(AgentPhysicsMaterialPath);
+        if (material == null)
+        {
+            material = new PhysicsMaterial("SkyPadAgentFrictionless");
+            AssetDatabase.CreateAsset(material, AgentPhysicsMaterialPath);
+        }
+        material.dynamicFriction = 0f;
+        material.staticFriction = 0f;
+        material.bounciness = 0f;
+        material.frictionCombine = PhysicsMaterialCombine.Minimum;
+        material.bounceCombine = PhysicsMaterialCombine.Minimum;
+        EditorUtility.SetDirty(material);
+        AssetDatabase.SaveAssets();
         return material;
     }
 

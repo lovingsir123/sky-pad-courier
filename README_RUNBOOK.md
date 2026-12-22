@@ -164,6 +164,7 @@ Spec: `Docs/gdd_tdd_sky_pad_courier_v2_obstacle_avoidance.md`. Does not modify `
 - Behavior: `MoveToTargetObstacles`; 7 vector observations + 13-ray `RayPerceptionSensorComponent3D` (2 detectable tags -> 52 floats); 2 continuous actions; `MaxStep=600`; `DecisionPeriod=5`; `TakeActionsBetweenDecisions=true`.
 - Reward: `+1.0` target, `-1.0` obstacle hit, `-1.0` fall, `-0.001` step; optional `ObsB_Shaped` proximity penalty `-0.002`/step when surface gap `< 0.55`.
 - Scripts: `Assets/Scripts/Obstacles/`; editor builder/validator: `SkyPadObstacleBuilder`, `SkyPadObstacleValidator`.
+- Agent collider uses `Assets/Materials/SkyPadAgentFrictionless.physicMaterial` (friction 0, Minimum combine) so horizontal `AddForce` movement is not cancelled by ground friction.
 
 Build scene and configure `ObsA_Sparse`:
 
@@ -195,6 +196,8 @@ python scripts/compare_obstacles.py
 ```
 
 Smoke test uses `config/obstacles_exp_a.yaml` for 10,000 steps with WSL symlink `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.x86_64 -> SkyPadObstaclesTrainer.exe`; expect `results/ObsSmoke/MoveToTargetObstacles.onnx`. Inference eval: configure `-singleArea true -behaviorType InferenceOnly -modelPath Assets/Models/ObsA_Sparse.onnx`, build `SkyPadObstacleBuilder.BuildObstaclesTrainerExecutable`, run `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.exe -batchmode -nographics -evalEpisodes 100 -logFile Logs/inference_obsA.log`. CSV logs: `Logs/obs_eval_{label}_{mode}.csv`. Manual WASD: configure `-singleArea true -behaviorType HeuristicOnly`, play scene in Editor.
+
+Observed InferenceOnly results (100 episodes each, `-singleArea true`, headless): `ObsA_Sparse` 91% success / 3% obstacle hit / 0% fall / 6% timeout, avg success steps 96.25, avg min clearance 0.835, avg reward 0.7466; `ObsB_Shaped` 94% success / 2% obstacle hit / 0% fall / 4% timeout, avg success steps 102.76, avg min clearance 0.836, avg reward 0.7879. Saved table: `results/obstacles_comparison_table.md`.
 
 ## Heuristic Mode (WASD)
 
