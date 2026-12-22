@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - Target
+  - Obstacle
+  - Agent
   layers:
   - Default
   - TransparentFX
@@ -14,10 +16,10 @@ TagManager:
   - UI
   - 
   - 
-  - 
-  - 
-  - 
-  - 
+  - Ground
+  - Agent
+  - Target
+  - Obstacle
   - 
   - 
   - 

@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/MLAgents_MoveToTarget.unity
-    guid: d25a1e53791891a4c9a2263bedffbb3b
+    path: Assets/Scenes/MLAgents_SkyPad_Obstacles.unity
+    guid: 19b37be055f9a474b8abb43b63451b41
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

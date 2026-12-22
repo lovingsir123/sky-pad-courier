@@ -1,0 +1,29 @@
+{
+    "MoveToTargetObstacles": {
+        "checkpoints": [
+            {
+                "steps": 10296,
+                "file_path": "results/ObsSmoke/MoveToTargetObstacles/MoveToTargetObstacles-10296.onnx",
+                "reward": -0.6000000536441803,
+                "creation_time": 1797921518.812535,
+                "auxillary_file_paths": [
+                    "results/ObsSmoke/MoveToTargetObstacles/MoveToTargetObstacles-10296.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 10296,
+            "file_path": "results/ObsSmoke/MoveToTargetObstacles.onnx",
+            "reward": -0.6000000536441803,
+            "creation_time": 1797921518.812535,
+            "auxillary_file_paths": [
+                "results/ObsSmoke/MoveToTargetObstacles/MoveToTargetObstacles-10296.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.2+cu121"
+    }
+}
