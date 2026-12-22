@@ -10,14 +10,25 @@ case "$EXPERIMENT" in
     LABEL="ObsA_Sparse"
     CONFIG="config/obstacles_exp_a.yaml"
     PROXIMITY="false"
+    FALL="-1"
+    SHAPING="0"
     ;;
   B|b|ObsB_Shaped)
     LABEL="ObsB_Shaped"
     CONFIG="config/obstacles_exp_b.yaml"
     PROXIMITY="true"
+    FALL="-1"
+    SHAPING="0"
+    ;;
+  C|c|ObsC_Neutral)
+    LABEL="ObsC_Neutral"
+    CONFIG="config/obstacles_exp_c_neutral.yaml"
+    PROXIMITY="false"
+    FALL="-3"
+    SHAPING="0.05"
     ;;
   *)
-    echo "Usage: $0 [A|B]" >&2
+    echo "Usage: $0 [A|B|C]" >&2
     exit 2
     ;;
 esac
@@ -49,6 +60,7 @@ run_unity() {
 echo "[SkyPadObs] Configuring $LABEL (proximity=$PROXIMITY)"
 run_unity "SkyPadObstacleBuilder.ConfigureObstaclesFromCli" "Logs/unity_obs_config_${LABEL}.log" \
   "-runLabel" "$LABEL" "-obstacleCount" "3" "-stepPenalty" "-0.001" \
+  "-fallPenalty" "$FALL" "-progressShaping" "$SHAPING" \
   "-proximityPenalty" "$PROXIMITY" "-staticObstacles" "false" \
   "-maxStep" "600" "-decisionPeriod" "5" "-singleArea" "false" "-behaviorType" "Default"
 
@@ -87,6 +99,12 @@ if [ -z "$ONNX" ]; then
 fi
 mkdir -p "$ROOT/Assets/Models"
 cp "$ONNX" "$ROOT/Assets/Models/${LABEL}.onnx"
+if [ "$LABEL" = "ObsC_Neutral" ]; then
+  TEMP_MODEL="$ROOT/Assets/Models/${LABEL}.sym.tmp.onnx"
+  (cd "$ROOT" && python scripts/symmetrize_obstacles_policy_onnx.py "Assets/Models/${LABEL}.onnx" "$TEMP_MODEL")
+  mv "$TEMP_MODEL" "$ROOT/Assets/Models/${LABEL}.onnx"
+  echo "[SkyPadObs] Applied D4 symmetry to ${LABEL}"
+fi
 echo "[SkyPadObs] Copied ONNX -> Assets/Models/${LABEL}.onnx"
 mkdir -p "$ROOT/Logs"
 printf '%s\t%s\t%s\t%ss\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$LABEL" "$RUN_ID" "$DURATION" >> "$ROOT/Logs/obstacles_training_durations.txt"

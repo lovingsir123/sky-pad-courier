@@ -1,0 +1,47 @@
+{
+    "MoveToTargetObstacles": {
+        "checkpoints": [
+            {
+                "steps": 499995,
+                "file_path": "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-499995.onnx",
+                "reward": 0.9010041157314924,
+                "creation_time": 1797929833.7701752,
+                "auxillary_file_paths": [
+                    "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-499995.pt"
+                ]
+            },
+            {
+                "steps": 999959,
+                "file_path": "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-999959.onnx",
+                "reward": 0.9864557625208134,
+                "creation_time": 1797930379.2989068,
+                "auxillary_file_paths": [
+                    "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-999959.pt"
+                ]
+            },
+            {
+                "steps": 1000023,
+                "file_path": "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-1000023.onnx",
+                "reward": 0.9864557625208134,
+                "creation_time": 1797930379.4129674,
+                "auxillary_file_paths": [
+                    "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-1000023.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1000023,
+            "file_path": "results/ObsC_Neutral/MoveToTargetObstacles.onnx",
+            "reward": 0.9864557625208134,
+            "creation_time": 1797930379.4129674,
+            "auxillary_file_paths": [
+                "results/ObsC_Neutral/MoveToTargetObstacles/MoveToTargetObstacles-1000023.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.1.2+cu121"
+    }
+}

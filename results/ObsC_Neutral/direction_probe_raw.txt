@@ -1,0 +1,9 @@
+Assets/Models/ObsC_Neutral.onnx: min_dot=-0.155 mean_action_norm=0.464 FAIL
+  target   0 deg -> action (+0.226, +0.430) dot=+0.226
+  target  45 deg -> action (+0.112, +0.549) dot=+0.468
+  target  90 deg -> action (-0.248, +0.544) dot=+0.544
+  target 135 deg -> action (-0.649, +0.428) dot=+0.762
+  target 180 deg -> action (-0.860, +0.263) dot=+0.860
+  target 225 deg -> action (-0.750, +0.138) dot=+0.433
+  target 270 deg -> action (-0.375, +0.126) dot=-0.126
+  target 315 deg -> action (+0.030, +0.249) dot=-0.155

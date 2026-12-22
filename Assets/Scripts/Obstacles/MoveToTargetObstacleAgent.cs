@@ -24,6 +24,7 @@ namespace SkyPad.Obstacles
         [SerializeField] private float obstaclePenalty = -1.0f;
         [SerializeField] private float fallPenalty = -1.0f;
         [SerializeField] private float stepPenalty = -0.001f;
+        [SerializeField] private float progressShaping = 0f;
         [SerializeField] private bool enableProximityPenalty = false;
         [SerializeField] private float proximityThreshold = 0.55f;
         [SerializeField] private float proximityPenaltyPerStep = -0.002f;
@@ -44,6 +45,7 @@ namespace SkyPad.Obstacles
         private float currentEpisodeReward;
         private float episodeStartTime;
         private float minClearanceThisEpisode = float.MaxValue;
+        private float previousTargetDistance;
         private bool initialized;
 
         public string CurrentModeName
@@ -61,6 +63,7 @@ namespace SkyPad.Obstacles
         public float TargetReward => targetReward;
         public float ObstaclePenalty => obstaclePenalty;
         public float FallPenalty => fallPenalty;
+        public float ProgressShaping => progressShaping;
         public bool ProximityEnabled => enableProximityPenalty;
         public int AreaId => areaId;
         public Transform TargetTransform => targetTransform;
@@ -94,11 +97,14 @@ namespace SkyPad.Obstacles
             areaId = id;
         }
 
-        public void ConfigureExperiment(string label, float penalty, int maxStep, bool proximityEnabled, bool staticObstacles, int obstacleCount = 3)
+        public void ConfigureExperiment(string label, float penalty, int maxStep, bool proximityEnabled, bool staticObstacles,
+            int obstacleCount = 3, float fallPenaltyValue = -1f, float shaping = 0f)
         {
             if (!string.IsNullOrEmpty(label))
                 experimentLabel = label;
             stepPenalty = penalty;
+            fallPenalty = fallPenaltyValue;
+            progressShaping = shaping;
             MaxStep = maxStep;
             enableProximityPenalty = proximityEnabled;
             if (arenaSpawner != null)
@@ -167,6 +173,7 @@ namespace SkyPad.Obstacles
             transform.localRotation = Quaternion.identity;
 
             minClearanceThisEpisode = arenaSpawner.GetMinSurfaceDistanceToObstacles(transform.localPosition);
+            previousTargetDistance = HorizontalDistanceToTarget();
             OnEpisodeReset?.Invoke();
         }
 
@@ -216,6 +223,15 @@ namespace SkyPad.Obstacles
             if (agentRigidbody != null)
                 agentRigidbody.AddForce(new Vector3(moveX, 0f, moveZ) * moveForce, ForceMode.Force);
 
+            if (progressShaping != 0f)
+            {
+                float distance = HorizontalDistanceToTarget();
+                float shapingReward = progressShaping * (previousTargetDistance - distance);
+                AddReward(shapingReward);
+                currentEpisodeReward += shapingReward;
+                previousTargetDistance = distance;
+            }
+
             UpdateClearance();
 
             currentEpisodeSteps++;
@@ -252,6 +268,15 @@ namespace SkyPad.Obstacles
                 return;
             }
             UpdateClearance();
+        }
+
+        private float HorizontalDistanceToTarget()
+        {
+            if (targetTransform == null)
+                return 0f;
+            Vector3 delta = targetTransform.localPosition - transform.localPosition;
+            delta.y = 0f;
+            return delta.magnitude;
         }
 
         private void UpdateClearance()

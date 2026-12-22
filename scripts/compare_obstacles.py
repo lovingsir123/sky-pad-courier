@@ -97,6 +97,7 @@ def main() -> int:
     experiments = [
         ("ObsA_Sparse", "ObsA Sparse (+1 target / -1 obstacle / -1 fall / -0.001 step)"),
         ("ObsB_Shaped", "ObsB Shaped (proximity penalty -0.002/step if gap < 0.55)"),
+        ("ObsC_Neutral", "ObsC Neutral (fall -3, progress shaping +0.05)"),
     ]
     summaries = {}
     lines: list[str] = []
@@ -130,7 +131,7 @@ def main() -> int:
     ]
     lines.append("")
     lines.append("| Metric | " + " | ".join(title for _, title in experiments) + " |")
-    lines.append("| :--- | ---: | ---: |")
+    lines.append("| :--- | " + " | ".join("---:" for _ in experiments) + " |")
     for header, key in zip(headers, keys):
         values = []
         for label, _ in experiments:

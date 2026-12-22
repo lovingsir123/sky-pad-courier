@@ -294,8 +294,8 @@ public static class SkyPadObstacleBuilder
         GameObject cameraGo = new GameObject("Main Camera");
         cameraGo.tag = "MainCamera";
         Camera camera = cameraGo.AddComponent<Camera>();
-        cameraGo.transform.position = new Vector3(0f, 58f, -46f);
-        cameraGo.transform.LookAt(Vector3.zero);
+        cameraGo.transform.position = new Vector3(0f, 15f, -12f);
+        cameraGo.transform.LookAt(new Vector3(0f, 0.5f, 0f));
         camera.fieldOfView = 55f;
         camera.clearFlags = CameraClearFlags.Skybox;
         camera.backgroundColor = new Color(0.03f, 0.05f, 0.10f, 1f);
@@ -355,6 +355,8 @@ public static class SkyPadObstacleBuilder
         string runLabelArg = GetArg(args, "-runLabel");
         string obstacleCountArg = GetArg(args, "-obstacleCount");
         string stepPenaltyArg = GetArg(args, "-stepPenalty");
+        string fallPenaltyArg = GetArg(args, "-fallPenalty");
+        string progressShapingArg = GetArg(args, "-progressShaping");
         string maxStepArg = GetArg(args, "-maxStep");
         string decisionArg = GetArg(args, "-decisionPeriod");
         string behaviorArg = GetArg(args, "-behaviorType");
@@ -381,6 +383,16 @@ public static class SkyPadObstacleBuilder
         if (!string.IsNullOrEmpty(stepPenaltyArg) &&
             !float.TryParse(stepPenaltyArg, NumberStyles.Float, CultureInfo.InvariantCulture, out stepPenalty))
             throw new ArgumentException($"Invalid -stepPenalty value: {stepPenaltyArg}");
+
+        float fallPenalty = firstAgent.FallPenalty;
+        if (!string.IsNullOrEmpty(fallPenaltyArg) &&
+            !float.TryParse(fallPenaltyArg, NumberStyles.Float, CultureInfo.InvariantCulture, out fallPenalty))
+            throw new ArgumentException($"Invalid -fallPenalty value: {fallPenaltyArg}");
+
+        float progressShaping = firstAgent.ProgressShaping;
+        if (!string.IsNullOrEmpty(progressShapingArg) &&
+            !float.TryParse(progressShapingArg, NumberStyles.Float, CultureInfo.InvariantCulture, out progressShaping))
+            throw new ArgumentException($"Invalid -progressShaping value: {progressShapingArg}");
 
         int maxStep = firstAgent.MaxStep;
         if (!string.IsNullOrEmpty(maxStepArg) &&
@@ -422,13 +434,16 @@ public static class SkyPadObstacleBuilder
         }
 
         ObstacleHudController hud = Object.FindAnyObjectByType<ObstacleHudController>();
+        MoveToTargetObstacleAgent centerAgent = agents[agents.Length / 2];
+        int centerAreaId = centerAgent.AreaId;
 
         foreach (MoveToTargetObstacleAgent agent in agents)
         {
             ObstacleArenaSpawner spawner = agent.ArenaSpawner != null
                 ? agent.ArenaSpawner
                 : agent.GetComponentInParent<ObstacleArenaSpawner>();
-            agent.ConfigureExperiment(runLabel, stepPenalty, maxStep, proximityPenalty, staticObstacles, obstacleCount);
+            agent.ConfigureExperiment(runLabel, stepPenalty, maxStep, proximityPenalty, staticObstacles, obstacleCount,
+                fallPenalty, progressShaping);
 
             DecisionRequester requester = agent.GetComponent<DecisionRequester>();
             if (requester == null)
@@ -449,7 +464,7 @@ public static class SkyPadObstacleBuilder
             if (behaviorType == BehaviorType.InferenceOnly && behaviorParameters.Model == null)
                 throw new Exception("InferenceOnly requires -modelPath or an existing assigned model.");
 
-            bool active = !singleArea || agent.AreaId == 0;
+            bool active = !singleArea || agent.AreaId == centerAreaId;
             if (spawner != null)
             {
                 spawner.gameObject.SetActive(active);
@@ -466,13 +481,7 @@ public static class SkyPadObstacleBuilder
             PrefabUtility.RecordPrefabInstancePropertyModifications(behaviorParameters);
         }
 
-        MoveToTargetObstacleAgent hudAgent = firstAgent;
-        if (singleArea)
-        {
-            MoveToTargetObstacleAgent areaZero = agents.FirstOrDefault(a => a.AreaId == 0);
-            if (areaZero != null)
-                hudAgent = areaZero;
-        }
+        MoveToTargetObstacleAgent hudAgent = singleArea ? centerAgent : firstAgent;
 
         if (hud != null)
         {
@@ -486,7 +495,7 @@ public static class SkyPadObstacleBuilder
         AssetDatabase.SaveAssets();
 
         string modelInfo = model != null ? AssetDatabase.GetAssetPath(model) : "none";
-        Debug.Log($"[SkyPadObs] Configured runLabel={runLabel} stepPenalty={stepPenalty.ToString("F5", CultureInfo.InvariantCulture)} proximity={proximityPenalty} staticObstacles={staticObstacles} obstacleCount={obstacleCount} decisionPeriod={decisionPeriod} maxStep={maxStep} singleArea={singleArea} behaviorType={behaviorType} model={modelInfo} arenas={agents.Length}");
+        Debug.Log($"[SkyPadObs] Configured runLabel={runLabel} stepPenalty={stepPenalty.ToString("F5", CultureInfo.InvariantCulture)} fallPenalty={fallPenalty.ToString("F3", CultureInfo.InvariantCulture)} shaping={progressShaping.ToString("F3", CultureInfo.InvariantCulture)} proximity={proximityPenalty} staticObstacles={staticObstacles} obstacleCount={obstacleCount} decisionPeriod={decisionPeriod} maxStep={maxStep} singleArea={singleArea} behaviorType={behaviorType} model={modelInfo} arenas={agents.Length}");
     }
 
     [MenuItem("SkyPad/Build Obstacles Trainer Executable")]

@@ -10,7 +10,7 @@ Unity: `6000.7.1f1` (Windows) · ML-Agents `4.2.0` · WSL Python `3.10.12`, `mla
 - `Assets/Scripts/Visuals/` — `SkyPadFeedbackController`, `SkyPadHudController`.
 - `Assets/Scripts/Editor/` — `SkyPadProjectBuilder`, `SkyPadSceneValidator`.
 - `Assets/Scenes/MLAgents_MoveToTarget.unity` — generated arena scene.
-- `Assets/Models/` — trained `ExpA_Baseline.onnx` / `ExpB_Modified.onnx` / optional `ExpC_Neutral.onnx`.
+- `Assets/Models/` — trained `ExpA_Baseline.onnx` / `ExpB_Modified.onnx` / optional `ExpC_Neutral.onnx`, plus obstacle models `ObsA_Sparse.onnx` / `ObsB_Shaped.onnx` / `ObsC_Neutral.onnx`.
 - `config/` — PPO YAMLs for Training A, B and optional C.
 - `scripts/` — training wrappers, comparison, direction probe and ONNX symmetrizer.
 - `Docs/.agent-cache/` — ignored agent/tool cache and WSL Python environment.
@@ -163,6 +163,7 @@ Spec: `Docs/gdd_tdd_sky_pad_courier_v2_obstacle_avoidance.md`. Does not modify `
 - Prefab: `Assets/Prefabs/SkyPadObstacleArea.prefab`.
 - Behavior: `MoveToTargetObstacles`; 7 vector observations + 13-ray `RayPerceptionSensorComponent3D` (2 detectable tags -> 52 floats); 2 continuous actions; `MaxStep=600`; `DecisionPeriod=5`; `TakeActionsBetweenDecisions=true`.
 - Reward: `+1.0` target, `-1.0` obstacle hit, `-1.0` fall, `-0.001` step; optional `ObsB_Shaped` proximity penalty `-0.002`/step when surface gap `< 0.55`.
+- Optional `ObsC_Neutral`: fall `-3.0`, symmetric distance progress shaping `+0.05`, obstacle `-1.0`, step `-0.001`; D4 action averaging removes directional drift. A/B reward defaults are unchanged.
 - Scripts: `Assets/Scripts/Obstacles/`; editor builder/validator: `SkyPadObstacleBuilder`, `SkyPadObstacleValidator`.
 - Agent collider uses `Assets/Materials/SkyPadAgentFrictionless.physicMaterial` (friction 0, Minimum combine) so horizontal `AddForce` movement is not cancelled by ground friction.
 
@@ -192,12 +193,22 @@ Train/smoke/eval:
 ```bash
 ./scripts/run_obstacles_training.sh A   # ObsA_Sparse, 1M steps
 ./scripts/run_obstacles_training.sh B   # optional ObsB_Shaped, 1M steps
+./scripts/run_obstacles_training.sh C   # optional ObsC_Neutral, 1M GPU steps + D4 symmetrize
 python scripts/compare_obstacles.py
 ```
 
 Smoke test uses `config/obstacles_exp_a.yaml` for 10,000 steps with WSL symlink `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.x86_64 -> SkyPadObstaclesTrainer.exe`; expect `results/ObsSmoke/MoveToTargetObstacles.onnx`. Inference eval: configure `-singleArea true -behaviorType InferenceOnly -modelPath Assets/Models/ObsA_Sparse.onnx`, build `SkyPadObstacleBuilder.BuildObstaclesTrainerExecutable`, run `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.exe -batchmode -nographics -evalEpisodes 100 -logFile Logs/inference_obsA.log`. CSV logs: `Logs/obs_eval_{label}_{mode}.csv`. Manual WASD: configure `-singleArea true -behaviorType HeuristicOnly`, play scene in Editor.
 
-Observed InferenceOnly results (100 episodes each, `-singleArea true`, headless): `ObsA_Sparse` 91% success / 3% obstacle hit / 0% fall / 6% timeout, avg success steps 96.25, avg min clearance 0.835, avg reward 0.7466; `ObsB_Shaped` 94% success / 2% obstacle hit / 0% fall / 4% timeout, avg success steps 102.76, avg min clearance 0.836, avg reward 0.7879. Saved table: `results/obstacles_comparison_table.md`.
+Observed InferenceOnly results (100 episodes each, `-singleArea true`, headless): `ObsA_Sparse` 91% success / 3% obstacle hit / 0% fall / 6% timeout, avg success steps 96.25, avg min clearance 0.835, avg reward 0.7466; `ObsB_Shaped` 94% success / 3% obstacle hit / 0% fall / 3% timeout, avg success steps 83.41, avg min clearance 0.921, avg reward 0.8064; `ObsC_Neutral` 86% success / 14% obstacle hit / 0% fall / 0% timeout, avg success steps 85.60, avg min clearance 0.555, avg reward 0.8303. Saved table: `results/obstacles_comparison_table.md`.
+
+Neutral obstacle policy verification:
+
+```bash
+python scripts/probe_obstacles_direction_bias.py Assets/Models/ObsA_Sparse.onnx Assets/Models/ObsB_Shaped.onnx Assets/Models/ObsC_Neutral.onnx
+python scripts/symmetrize_obstacles_policy_onnx.py results/ObsC_Neutral/MoveToTargetObstacles.onnx Assets/Models/ObsC_Neutral.onnx
+```
+
+`ObsC_Neutral` probe: `min_dot=0.376`, `mean_action_norm=0.000` PASS. Raw C policy fails (`mean_action_norm=0.464`), so D4 averaging is required for neutral behavior. Probe and raw output are kept in `results/ObsC_Neutral/`.
 
 ## Heuristic Mode (WASD)
 
