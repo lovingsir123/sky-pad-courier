@@ -5,6 +5,7 @@ Unity: `6000.7.1f1` (Windows) · ML-Agents `4.2.0` · WSL Python `3.10.12`, `mla
 
 ## Layout
 
+- `Assets/Scripts/Obstacles/` — isolated v2 hazard obstacle runtime scripts.
 - `Assets/Scripts/Core/` — `EpisodeOutcome`, `MoveToTargetAgent`, `EpisodeMetricsLogger`.
 - `Assets/Scripts/Visuals/` — `SkyPadFeedbackController`, `SkyPadHudController`.
 - `Assets/Scripts/Editor/` — `SkyPadProjectBuilder`, `SkyPadSceneValidator`.
@@ -153,6 +154,47 @@ python scripts/probe_direction_bias.py Assets/Models/ExpC_Neutral.onnx
 ```
 
 Raw trained ONNX remains in `results/ExpC_Neutral/MoveToTarget.onnx`; the symmetrized asset is in `Assets/Models/ExpC_Neutral.onnx`.
+
+## v2 Hazard Obstacles Expansion (Isolated)
+
+Spec: `Docs/gdd_tdd_sky_pad_courier_v2_obstacle_avoidance.md`. Does not modify `Assets/Scenes/MLAgents_MoveToTarget.unity` or `MoveToTarget`.
+
+- Scene: `Assets/Scenes/MLAgents_SkyPad_Obstacles.unity` (3x3 grid, 9 arenas, spacing 18).
+- Prefab: `Assets/Prefabs/SkyPadObstacleArea.prefab`.
+- Behavior: `MoveToTargetObstacles`; 7 vector observations + 13-ray `RayPerceptionSensorComponent3D` (2 detectable tags -> 52 floats); 2 continuous actions; `MaxStep=600`; `DecisionPeriod=5`; `TakeActionsBetweenDecisions=true`.
+- Reward: `+1.0` target, `-1.0` obstacle hit, `-1.0` fall, `-0.001` step; optional `ObsB_Shaped` proximity penalty `-0.002`/step when surface gap `< 0.55`.
+- Scripts: `Assets/Scripts/Obstacles/`; editor builder/validator: `SkyPadObstacleBuilder`, `SkyPadObstacleValidator`.
+
+Build scene and configure `ObsA_Sparse`:
+
+```powershell
+$unity = "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
+$project = (Get-Location).Path
+
+& $unity -batchmode -quit -projectPath $project `
+  -executeMethod SkyPadObstacleBuilder.BuildObstaclesScene `
+  -logFile Logs/unity_obs_build.log
+
+& $unity -batchmode -quit -projectPath $project `
+  -executeMethod SkyPadObstacleBuilder.ConfigureObstaclesFromCli `
+  -runLabel ObsA_Sparse -obstacleCount 3 -stepPenalty -0.001 `
+  -proximityPenalty false -staticObstacles false -maxStep 600 -decisionPeriod 5 `
+  -singleArea false -behaviorType Default -logFile Logs/unity_obs_configA.log
+
+& $unity -batchmode -quit -projectPath $project `
+  -executeMethod SkyPadObstacleValidator.ValidateObstaclesScene `
+  -logFile Logs/unity_obs_validate.log
+```
+
+Train/smoke/eval:
+
+```bash
+./scripts/run_obstacles_training.sh A   # ObsA_Sparse, 1M steps
+./scripts/run_obstacles_training.sh B   # optional ObsB_Shaped, 1M steps
+python scripts/compare_obstacles.py
+```
+
+Smoke test uses `config/obstacles_exp_a.yaml` for 10,000 steps with WSL symlink `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.x86_64 -> SkyPadObstaclesTrainer.exe`; expect `results/ObsSmoke/MoveToTargetObstacles.onnx`. Inference eval: configure `-singleArea true -behaviorType InferenceOnly -modelPath Assets/Models/ObsA_Sparse.onnx`, build `SkyPadObstacleBuilder.BuildObstaclesTrainerExecutable`, run `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.exe -batchmode -nographics -evalEpisodes 100 -logFile Logs/inference_obsA.log`. CSV logs: `Logs/obs_eval_{label}_{mode}.csv`. Manual WASD: configure `-singleArea true -behaviorType HeuristicOnly`, play scene in Editor.
 
 ## Heuristic Mode (WASD)
 

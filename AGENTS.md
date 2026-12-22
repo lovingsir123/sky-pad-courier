@@ -104,6 +104,24 @@ Goal: build `GC14_MLAgents_MoveToTarget_PPO` (Sky-Pad Courier) code-first, then 
 - [x] Add `scripts/probe_direction_bias.py` + `scripts/symmetrize_policy_onnx.py`; symmetrize C deterministic output with D4 averaging.
 - [x] Evaluate C `InferenceOnly` 100 episodes; probe PASS; restore baseline scene + validator PASS.
 
+## Phase 8 — v2 Hazard Obstacles Expansion (isolated)
+
+Spec: `Docs/gdd_tdd_sky_pad_courier_v2_obstacle_avoidance.md`.
+Isolation: do not modify `Assets/Scenes/MLAgents_MoveToTarget.unity` or `MoveToTarget` behavior; all new code/assets stay in isolated paths; behavior `MoveToTargetObstacles`.
+
+- [x] Phase 1: inspect existing scripts, manifest, TagManager, ML-Agents `RayPerceptionSensorComponent3D` / `BehaviorParameters`.
+- [x] Phase 2: write obstacle runtime scripts in `Assets/Scripts/Obstacles/` (`ObstacleEpisodeOutcome`, `ObstacleArenaSpawner`, `MoveToTargetObstacleAgent`, `ObstacleMetricsLogger`, `ObstacleFeedbackController`, `ObstacleHudController`).
+- [x] Phase 3: write `SkyPadObstacleBuilder` and `SkyPadObstacleValidator` in `Assets/Scripts/Editor/`.
+- [x] Phase 4: write `config/obstacles_exp_a.yaml`, `config/obstacles_exp_b.yaml`, `scripts/run_obstacles_training.{sh,ps1}`, `scripts/compare_obstacles.py`, docs.
+- [ ] Phase 5: headless `BuildObstaclesScene`, configure `ObsA_Sparse` (9 arenas, `Default`), build `Builds/SkyPadObstaclesTrainer/SkyPadObstaclesTrainer.exe`.
+- [ ] Phase 6.1: audit build logs for compile errors/exceptions/obsolete APIs.
+- [ ] Phase 6.2: `SkyPadObstacleValidator.ValidateObstaclesScene` all `[PASS]`, exit `0`; baseline validator still `[PASS]`.
+- [ ] Phase 6.3: 10,000-step `ObsSmoke` PPO test; obs `7 + 52`, no NaN, no CSV lock, `results/ObsSmoke/MoveToTargetObstacles.onnx`.
+- [ ] Phase 6.4: train `ObsA_Sparse` 1,000,000 steps; copy `Assets/Models/ObsA_Sparse.onnx`; TensorBoard events present.
+- [ ] Phase 6.5: optional train `ObsB_Shaped` 1,000,000 steps; copy `Assets/Models/ObsB_Shaped.onnx`.
+- [ ] Phase 6.6: evaluate models `InferenceOnly`, `-singleArea true`, 100 episodes each; `compare_obstacles.py` comparison table.
+- [ ] Phase 6.7: verify `HeuristicOnly` config/validator; restore obstacle scene defaults; baseline scene untouched; commit.
+
 ## Progress Log
 
 - 2026-12-21: Plan written; execution starting.
